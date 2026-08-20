@@ -8,3 +8,7 @@ venv/
 .claude/
 .scratch/
 skills-lock.json
+
+CONTEXT.md
+RUNNING.md
+LEARNING.md

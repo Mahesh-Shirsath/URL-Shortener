@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.database import engine
 from app.models import Base
 from app.routers import auth as auth_router
+from app.routers import urls as urls_router
 
 
 @asynccontextmanager
@@ -20,6 +21,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="URL Shortener", lifespan=lifespan)
 app.include_router(auth_router.router)
+app.include_router(urls_router.router)
 
 
 @app.get("/health")
