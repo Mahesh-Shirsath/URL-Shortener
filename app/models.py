@@ -1,6 +1,7 @@
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy.types import Integer, String, DateTime
 from datetime import datetime
+
+from sqlalchemy import DateTime, Integer, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
@@ -12,23 +13,15 @@ class Base(DeclarativeBase):
     pass
 
 
-class Url(Base):
-    """Url model
+class User(Base):
+    """User model
     
     Args:
         Base (DeclarativeBase): Base class for all models
     """
-    __tablename__ = "urls"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    short_url: Mapped[str] = mapped_column(String, unique=True)
-    long_url: Mapped[str] = mapped_column(String)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    __tablename__ = "users"
 
-    def __repr__(self):
-        """String representation of the Url model
-        
-        Returns:
-            str: String representation of the Url model
-        """
-        return f"<Url(id={self.id}, short_url={self.short_url}, long_url={self.long_url}, created_at={self.created_at}, updated_at={self.updated_at})>"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
