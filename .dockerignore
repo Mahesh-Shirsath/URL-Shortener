@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git
+.agents
+.scratch
+.pytest_cache
+frontend/node_modules
+*.md
