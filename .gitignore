@@ -12,3 +12,5 @@ skills-lock.json
 CONTEXT.md
 RUNNING.md
 LEARNING.md
+frontend/node_modules/
+frontend/dist/

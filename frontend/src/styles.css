@@ -1,0 +1,148 @@
+:root {
+  color-scheme: light;
+  --ink: #1a1f1c;
+  --muted: #5c675f;
+  --paper: #f3f0e8;
+  --panel: #fffdf8;
+  --line: #d4cfc3;
+  --accent: #0f6b4c;
+  --accent-ink: #f5fff9;
+  --danger: #9b1c1c;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 420px at 10% -10%, #dceee4 0%, transparent 55%),
+    radial-gradient(700px 380px at 100% 0%, #efe6d4 0%, transparent 50%),
+    var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  font-family: "Fraunces", "Iowan Old Style", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.6rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+main {
+  width: min(920px, calc(100% - 2rem));
+  margin: 2.5rem auto;
+}
+
+.auth {
+  width: min(420px, calc(100% - 2rem));
+  margin: 4rem auto;
+  padding: 1.75rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.auth form,
+.home form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+
+input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  font: inherit;
+}
+
+button {
+  font: inherit;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
+
+.error {
+  color: var(--danger);
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+}
+
+section {
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.target {
+  word-break: break-all;
+  max-width: 28rem;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
