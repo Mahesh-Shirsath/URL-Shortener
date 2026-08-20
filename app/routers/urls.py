@@ -9,6 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.auth import get_current_user
+from app.clicks import pending_clicks, record_click
 from app.database import SessionDep
 from app.models import ShortLink, User
 from app.redis_client import cache_get_url, cache_set_url
@@ -29,22 +30,26 @@ def _generate_short_code() -> str:
     return "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
 
 
+def _increment_click_sql(db, short_code: str) -> None:
+    result = db.execute(
+        update(ShortLink)
+        .where(ShortLink.short_code == short_code)
+        .values(click_count=ShortLink.click_count + 1)
+    )
+    if result.rowcount == 0:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Short link not found",
+        )
+    db.commit()
+
+
 @router.post("/urls", response_model=ShortLinkPublic, status_code=status.HTTP_201_CREATED)
 def create_short_link(
     body: ShortLinkCreate,
     db: SessionDep,
     current_user: CurrentUser,
 ) -> ShortLink:
-    """Create a short link
-    
-    Args:
-        body: Short link create schema
-        db: Database session
-        current_user: Current user
-    
-    Returns:
-        ShortLink: Created short link
-    """
     target = str(body.url)
     last_error: Exception | None = None
 
@@ -74,38 +79,28 @@ def create_short_link(
 def list_my_short_links(
     db: SessionDep,
     current_user: CurrentUser,
-) -> list[ShortLink]:
-    """List my short links
-    
-    Args:
-        db: Database session
-        current_user: Current user
-    
-    Returns:
-        list[ShortLink]: List of short links
-    """
+) -> list[ShortLinkPublic]:
     stmt = (
         select(ShortLink)
         .where(ShortLink.owner_id == current_user.id)
         .order_by(ShortLink.created_at.desc())
     )
-    return list(db.scalars(stmt).all())
+    links = list(db.scalars(stmt).all())
+    live = pending_clicks([link.short_code for link in links])
+    return [
+        ShortLinkPublic(
+            id=link.id,
+            short_code=link.short_code,
+            target_url=link.target_url,
+            click_count=link.click_count + live.get(link.short_code, 0),
+            created_at=link.created_at,
+        )
+        for link in links
+    ]
 
 
 @router.get("/r/{short_code}")
 def resolve_short_link(short_code: str, db: SessionDep) -> RedirectResponse:
-    """Resolve a short link
-    
-    Args:
-        short_code: Short code
-        db: Database session
-    
-    Raises:
-        HTTPException: If the short link is not found
-    
-    Returns:
-        RedirectResponse: Redirect response
-    """
     target = cache_get_url(short_code)
     if target is not None:
         logger.info("cache HIT short_code=%s", short_code)
@@ -122,18 +117,9 @@ def resolve_short_link(short_code: str, db: SessionDep) -> RedirectResponse:
         target = link.target_url
         cache_set_url(short_code, target)
 
-    # Phase 3–5: durable click increment in Postgres (Redis INCR arrives in phase 6).
-    result = db.execute(
-        update(ShortLink)
-        .where(ShortLink.short_code == short_code)
-        .values(click_count=ShortLink.click_count + 1)
-    )
-    if result.rowcount == 0:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Short link not found",
-        )
-    db.commit()
+    if not record_click(short_code):
+        # CACHE_ENABLED=false or Redis down — durable SQL increment.
+        _increment_click_sql(db, short_code)
 
     response = RedirectResponse(url=target, status_code=status.HTTP_302_FOUND)
     response.headers["X-Cache"] = cache_status
