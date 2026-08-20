@@ -17,6 +17,7 @@ test_url = os.getenv(
 )
 os.environ["DATABASE_URL"] = test_url
 os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
+os.environ["CACHE_ENABLED"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient

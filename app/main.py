@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +8,8 @@ from app.database import engine
 from app.models import Base
 from app.routers import auth as auth_router
 from app.routers import urls as urls_router
+
+logging.basicConfig(level=logging.INFO)
 
 
 @asynccontextmanager
